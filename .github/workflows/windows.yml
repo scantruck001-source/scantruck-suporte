@@ -79,6 +79,27 @@ jobs:
       uses: KyleMayes/install-llvm-action@ebc0426251bc40c7cd31162802432c68818ab8f0
       with:
         version: ${{ env.LLVM_VERSION }}
+    - name: Garantir unzip
+      shell: bash
+      run: |
+        if ! command -v unzip; then
+          mkdir -p "$RUNNER_TEMP/unzip-shim"
+          cat > "$RUNNER_TEMP/unzip-shim/unzip" <<'SH'
+        #!/bin/bash
+        dest=.; zip=
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            -d) dest="$2"; shift;;
+            -*) ;;
+            *) zip="$1";;
+          esac
+          shift
+        done
+        exec 7z x -y -bso0 -bsp0 "-o$(cygpath -w "$dest")" "$(cygpath -w "$zip")"
+        SH
+          chmod +x "$RUNNER_TEMP/unzip-shim/unzip"
+          cygpath -w "$RUNNER_TEMP/unzip-shim" >> "$GITHUB_PATH"
+        fi
     - name: Install flutter
       id: flutter
       uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225
