@@ -12,6 +12,25 @@ const _kWhatsApp = '5544999779090';
 // Raise it on every published build: the RustDesk version below it doesn't change.
 const kScantruckVersion = '1.8';
 
+class ScantruckSiteLink extends StatelessWidget {
+  const ScantruckSiteLink({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      widthFactor: 1,
+      child: InkWell(
+        onTap: () => launchUrl(Uri.parse('https://scantruck.com.br'),
+            mode: LaunchMode.externalApplication),
+        child: const Text('www.scantruck.com.br',
+                style: TextStyle(
+                    fontSize: 12, decoration: TextDecoration.underline))
+            .marginSymmetric(horizontal: 8, vertical: 4),
+      ),
+    );
+  }
+}
+
 class ScantruckSupportButtons extends StatelessWidget {
   const ScantruckSupportButtons({Key? key}) : super(key: key);
 
