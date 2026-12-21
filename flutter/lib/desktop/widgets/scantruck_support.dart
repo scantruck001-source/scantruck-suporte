@@ -17,17 +17,7 @@ class ScantruckSupportButtons extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ElevatedButton.icon(
-          onPressed: _openWhatsApp,
-          icon: const Icon(Icons.chat, size: 16),
-          label: Text(translate('Chat on WhatsApp'),
-              style: const TextStyle(fontSize: 12)),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF128C4A),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-          ),
-        ),
+        const WhatsAppSupportButton(),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _showThisComputer,
@@ -42,19 +32,99 @@ class ScantruckSupportButtons extends StatelessWidget {
     ).marginSymmetric(horizontal: 14);
   }
 
-  // The password is never sent: only the ID goes in the message.
-  Future<void> _openWhatsApp() async {
-    final id = gFFI.serverModel.serverId.text;
-    await launchUrl(Uri.https('wa.me', '/$_kWhatsApp',
-        {'text': '${translate('Hello! I need support. My ID is')} $id'}));
-  }
-
   Future<void> _showThisComputer() async {
     final info = jsonDecode(await bind.mainGetComputerSummary())
         as Map<String, dynamic>;
     showComputerSummary(
         gFFI.dialogManager, translate('This computer'), info);
   }
+}
+
+class WhatsAppSupportButton extends StatelessWidget {
+  final double fontSize;
+  const WhatsAppSupportButton({Key? key, this.fontSize = 12}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton.icon(
+      onPressed: () => showWhatsAppSupport(gFFI.dialogManager),
+      icon: Icon(Icons.chat, size: fontSize + 4),
+      label: Text(translate('Chat on WhatsApp'),
+          style: TextStyle(fontSize: fontSize)),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFF128C4A),
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+      ),
+    );
+  }
+}
+
+const _kSubjects = ['Installation', 'Program error', 'Buy'];
+
+void showWhatsAppSupport(OverlayDialogManager dialogManager) {
+  var subject = _kSubjects.first;
+  var includeInfo = false;
+
+  dialogManager.show((setState, close, context) {
+    // The password is never part of the message.
+    Future<void> submit() async {
+      final lines = [
+        translate('Hello! I am contacting you from Scantruck Suporte.'),
+        '${translate('Subject')}: ${translate(subject)}',
+        '${translate('My ID is')} ${await bind.mainGetMyId()}',
+      ];
+      if (includeInfo) {
+        final info = jsonDecode(await bind.mainGetComputerSummary())
+            as Map<String, dynamic>;
+        lines.addAll(['', _summaryText(info)]);
+      }
+      close();
+      await launchUrl(
+          Uri.parse(
+              'https://wa.me/$_kWhatsApp?text=${Uri.encodeComponent(lines.join('\n'))}'),
+          mode: LaunchMode.externalApplication);
+    }
+
+    return CustomAlertDialog(
+      title: Text(translate('How can we help?')),
+      contentBoxConstraints: const BoxConstraints(maxWidth: 360),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final s in _kSubjects)
+            RadioListTile<String>(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(translate(s)),
+              value: s,
+              groupValue: subject,
+              onChanged: (v) => setState(() => subject = v ?? subject),
+            ),
+          const Divider(),
+          CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(translate('Send device info too')),
+            subtitle: Text(translate('Name, system, processor, memory and disk')),
+            value: includeInfo,
+            onChanged: (v) => setState(() => includeInfo = v ?? false),
+          ),
+          Text(translate('Your password is not sent.'),
+                  style: const TextStyle(fontSize: 12))
+              .marginOnly(top: 6),
+        ],
+      ),
+      actions: [
+        dialogButton('Cancel', onPressed: close, isOutline: true),
+        dialogButton('Open WhatsApp', onPressed: submit),
+      ],
+      onSubmit: submit,
+      onCancel: close,
+    );
+  });
 }
 
 double _gb(dynamic bytes) => (bytes as num) / (1024 * 1024 * 1024);
@@ -66,18 +136,19 @@ String _uptime(dynamic seconds) {
       : '${d.inHours} h ${d.inMinutes % 60} min';
 }
 
-void showComputerSummary(OverlayDialogManager dialogManager, String title,
-    Map<String, dynamic> info) {
-  final lines = <List<String>>[
+List<List<String>> _summaryLines(Map<String, dynamic> info) => [
     [translate('Computer name'), '${info['hostname'] ?? ''}'],
-    if ('${info['model'] ?? ''}'.isNotEmpty) 
+    if ('${info['model'] ?? ''}'.isNotEmpty)
       [translate('Computer model'), '${info['model']}'],
     [translate('Operating system'), '${info['os'] ?? ''}'],
     [translate('Processor'), '${info['cpu'] ?? ''}'],
-    if (info['uptime'] is num) 
+    if (info['uptime'] is num)
       [translate('Running for'), _uptime(info['uptime'])],
-  ];
-  final usage = <Map<String, dynamic>>[
+      if (info['memory_total'] is! num && info['memory'] != null)
+        [translate('Memory'), '${info['memory']}'],
+    ];
+
+List<Map<String, dynamic>> _summaryUsage(Map<String, dynamic> info) => [
     if (info['memory_total'] is num && info['memory_free'] is num)
       {
         'name': translate('Memory'),
@@ -91,13 +162,21 @@ void showComputerSummary(OverlayDialogManager dialogManager, String title,
         'total': d['total']
       },
   ];
-  String usageText(Map<String, dynamic> u) =>
+
+String _usageText(Map<String, dynamic> u) =>
       '${_gb(u['free']).toStringAsFixed(1)} ${translate('GB free of')} '
       '${_gb(u['total']).toStringAsFixed(1)} GB';
-  final text = [
-    for (final l in lines) '${l[0]}: ${l[1]}',
-    for (final u in usage) '${u['name']}: ${usageText(u)}',
-  ].join('\n');
+
+String _summaryText(Map<String, dynamic> info) => [
+      for (final l in _summaryLines(info)) '${l[0]}: ${l[1]}',
+      for (final u in _summaryUsage(info)) '${u['name']}: ${_usageText(u)}',
+    ].join('\n');
+
+void showComputerSummary(OverlayDialogManager dialogManager, String title,
+    Map<String, dynamic> info) {
+  final lines = _summaryLines(info);
+  final usage = _summaryUsage(info);
+  final text = _summaryText(info);
 
   dialogManager.show((setState, close, context) {
     Widget bar(Map<String, dynamic> u) {
@@ -112,7 +191,7 @@ void showComputerSummary(OverlayDialogManager dialogManager, String title,
             Expanded(
                 child: Text('${u['name']}',
                     style: const TextStyle(fontWeight: FontWeight.bold))),
-            Text(low ? '${usageText(u)} (${translate('almost full')})' : usageText(u)),
+            Text(low ? '${_usageText(u)} (${translate('almost full')})' : _usageText(u)),
           ]),
           const SizedBox(height: 4),
           LinearProgressIndicator(

@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/widgets/audio_input.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/desktop/widgets/scantruck_support.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
 import 'package:flutter_hbb/models/cm_file_model.dart';
@@ -571,6 +572,15 @@ class _CmHeaderState extends State<_CmHeader>
               icon: SvgPicture.asset(client.type_() == ClientType.file
                   ? 'assets/file_transfer.svg'
                   : 'assets/chat2.svg'),
+              splashRadius: kDesktopIconButtonSplashRadius,
+            ),
+          ),
+          Offstage(
+            offstage: !client.authorized,
+            child: IconButton(
+              onPressed: () => showWhatsAppSupport(gFFI.dialogManager),
+              tooltip: translate('Chat on WhatsApp'),
+              icon: const Icon(Icons.support_agent, color: Colors.white),
               splashRadius: kDesktopIconButtonSplashRadius,
             ),
           )

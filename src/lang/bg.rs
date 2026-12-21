@@ -787,7 +787,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Client computer", ""),
         ("Blank the client screen", ""),
         ("Show the client screen", ""),
-        ("Hello! I need support. My ID is", ""),
+        ("Hello! I am contacting you from Scantruck Suporte.", ""),
         ("Computer name", ""),
         ("Computer model", ""),
         ("Operating system", ""),
@@ -799,5 +799,14 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("almost full", ""),
         ("Source code (AGPL-3.0)", ""),
         ("Modified by Scantruck Ferramentas", ""),
+        ("Subject", ""),
+        ("Program error", ""),
+        ("Buy", ""),
+        ("My ID is", ""),
+        ("How can we help?", ""),
+        ("Send device info too", ""),
+        ("Name, system, processor, memory and disk", ""),
+        ("Your password is not sent.", ""),
+        ("Open WhatsApp", ""),
     ].iter().cloned().collect();
 }
