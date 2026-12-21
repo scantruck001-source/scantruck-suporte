@@ -1411,7 +1411,8 @@ void showRestartRemoteDevice(PeerInfo pi, String id, SessionID sessionId,
                       .paddingOnly(left: 10)),
             ]),
             content: Text(
-                "${translate('Are you sure you want to restart')} \n${pi.username}@${pi.hostname}($id) ?"),
+                "${translate('Are you sure you want to restart')} \n${pi.username}@${pi.hostname}($id) ?"
+                "\n\n${translate(pi.platform == kPeerPlatformWindows && !pi.isInstalled ? 'restart_not_installed_tip' : 'restart_auto_reconnect_tip')}"),
             actions: [
               dialogButton(
                 "Cancel",

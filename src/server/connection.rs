@@ -2560,6 +2560,32 @@ impl Connection {
         state.failures = 0;
     }
 
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    fn save_restart_ticket(&self) {
+        // A permanent password still works after the reboot, only a one-time password needs this.
+        let password = SESSIONS
+            .lock()
+            .unwrap()
+            .get(&self.session_key())
+            .map(|s| s.random_password.clone())
+            .unwrap_or_default();
+        if password.is_empty() || !crate::platform::is_installed() {
+            return;
+        }
+        let mut hasher = Sha256::new();
+        hasher.update(password.as_bytes());
+        hasher.update(self.hash.salt.as_bytes());
+        if let Err(e) = super::restart_ticket::save(&self.lr.my_id, &hasher.finalize()[..]) {
+            log::error!("Failed to save the restart ticket: {e}");
+        }
+    }
+
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    fn validate_restart_ticket(&self) -> bool {
+        password::temporary_enabled()
+            && super::restart_ticket::load(&self.lr.my_id).map_or(false, |h1| self.verify_h1(&h1))
+    }
+
     fn validate_password(&mut self, allow_permanent_password: bool) -> bool {
         if password::temporary_enabled() {
             let password = password::temporary_password();
@@ -2602,6 +2628,12 @@ impl Connection {
                     return true;
                 }
             }
+        }
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        if self.validate_restart_ticket() {
+            log::info!("Login accepted after a restart requested by the same peer");
+            self.set_conn_audit_primary_auth(ConnAuditPrimaryAuth::TemporaryPassword);
+            return true;
         }
         false
     }
@@ -3895,6 +3927,7 @@ impl Connection {
                     Some(misc::Union::RestartRemoteDevice(_)) => {
                         #[cfg(not(any(target_os = "android", target_os = "ios")))]
                         if self.restart {
+                            self.save_restart_ticket();
                             // force_reboot, not work on linux vm and macos 14
                             #[cfg(any(target_os = "linux", target_os = "windows"))]
                             match system_shutdown::force_reboot() {

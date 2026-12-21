@@ -808,6 +808,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Name, system, processor, memory and disk", ""),
         ("Your password is not sent.", ""),
         ("Open WhatsApp", ""),
+        ("restart_auto_reconnect_tip", ""),
+        ("restart_not_installed_tip", ""),
     ].iter().cloned().collect();
 }
 

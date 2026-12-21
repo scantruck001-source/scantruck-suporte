@@ -60,6 +60,9 @@ pub const LANGS: &[(&str, &str)] = &[
     ("en", "English"),
 ];
 
+// Used whatever the system language is, until the user picks one.
+const DEFAULT_LANG: &str = "pt-br";
+
 // Only Brazilian Portuguese and English are offered; any other language falls back to English.
 fn supported_lang(lang: &str) -> &'static str {
     if lang == "br" || lang.starts_with("pt") {
@@ -140,8 +143,12 @@ pub fn translate(name: String) -> String {
 }
 
 pub fn translate_locale(name: String, locale: &str) -> String {
+    let mut saved_lang = hbb_common::config::LocalConfig::get_option("lang");
+    if saved_lang.is_empty() {
+        saved_lang = DEFAULT_LANG.to_owned();
+    }
     let lang = resolve_lang(
-        &hbb_common::config::LocalConfig::get_option("lang"),
+        &saved_lang,
         locale,
         cjk_ui_unavailable(),
     );

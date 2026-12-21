@@ -808,5 +808,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Name, system, processor, memory and disk", "Nome, sistema, processador, memória e disco"),
         ("Your password is not sent.", "A senha não é enviada."),
         ("Open WhatsApp", "Abrir o WhatsApp"),
+        ("restart_auto_reconnect_tip", "Deixe esta janela aberta. Ela reconecta sozinha quando o computador voltar, por até 10 minutos."),
+        ("restart_not_installed_tip", "ATENÇÃO: o programa não está instalado nesse computador. Depois de reiniciar, ele não abre sozinho e você perde o acesso. Instale lá primeiro."),
     ].iter().cloned().collect();
 }
