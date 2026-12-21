@@ -1,0 +1,16 @@
+name: Publicar instalador
+on:
+  push:
+    branches: [publicar-instalador]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          gh release download teste -p ScantruckSuporte.exe -R "$GITHUB_REPOSITORY"
+          mv ScantruckSuporte.exe ScantruckSuporte-install.exe
+          gh release upload teste ScantruckSuporte-install.exe --clobber -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
