@@ -56,60 +56,18 @@ mod ml;
 mod gl;
 
 pub const LANGS: &[(&str, &str)] = &[
-    ("en", "English"),
-    ("it", "Italiano"),
-    ("fr", "Français"),
-    ("de", "Deutsch"),
-    ("nl", "Nederlands"),
-    ("nb", "Norsk bokmål"),
-    ("zh-cn", "简体中文"),
-    ("zh-tw", "繁體中文"),
-    ("pt-pt", "Português (Portugal)"),
     ("pt-br", "Português (Brasil)"),
-    ("es", "Español"),
-    ("et", "Eesti keel"),
-    ("eu", "Euskara"),
-    ("hu", "Magyar"),
-    ("bg", "Български"),
-    ("be", "Беларуская"),
-    ("ru", "Русский"),
-    ("sk", "Slovenčina"),
-    ("id", "Indonesia"),
-    ("cs", "Čeština"),
-    ("da", "Dansk"),
-    ("eo", "Esperanto"),
-    ("tr", "Türkçe"),
-    ("vi", "Tiếng Việt"),
-    ("pl", "Polski"),
-    ("ja", "日本語"),
-    ("ko", "한국어"),
-    ("kz", "Қазақ"),
-    ("uk", "Українська"),
-    ("ur", "اردو"),
-    ("fa", "فارسی"),
-    ("ca", "Català"),
-    ("gl", "Galego"),
-    ("el", "Ελληνικά"),
-    ("sv", "Svenska"),
-    ("sq", "Shqip"),
-    ("sr", "Srpski"),
-    ("th", "ภาษาไทย"),
-    ("sl", "Slovenščina"),
-    ("ro", "Română"),
-    ("lt", "Lietuvių"),
-    ("lv", "Latviešu"),
-    ("ar", "العربية"),
-    ("he", "עברית"),
-    ("hr", "Hrvatski"),
-    ("sc", "Sardu"),
-    ("ta", "தமிழ்"),
-    ("ge", "ქართული"),
-    ("fi", "Suomi"),
-    ("ml", "മലയാളം"),
-    ("hi", "हिंदी"),
-    ("gu", "ગુજરાતી"),
-    ("az", "Azərbaycan dili"),
+    ("en", "English"),
 ];
+
+// Only Brazilian Portuguese and English are offered; any other language falls back to English.
+fn supported_lang(lang: &str) -> &'static str {
+    if lang == "br" || lang.starts_with("pt") {
+        "pt-br"
+    } else {
+        "en"
+    }
+}
 
 pub(crate) fn cjk_ui_unavailable() -> bool {
     cfg!(all(
@@ -187,7 +145,7 @@ pub fn translate_locale(name: String, locale: &str) -> String {
         locale,
         cjk_ui_unavailable(),
     );
-    let m = match lang.as_str() {
+    let m = match supported_lang(&lang) {
         "fr" => fr::T.deref(),
         "zh-cn" => cn::T.deref(),
         "it" => it::T.deref(),

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Scantruck Suporte</string>
+    <string name="accessibility_service_description">Permite que outros aparelhos controlem este celular por toque virtual enquanto o compartilhamento de tela do Scantruck Suporte estiver ativo</string>
+    <string name="foreground_service_special_use_subtype">Mantém o Scantruck Suporte disponível para conexões autorizadas e avisos, sem capturar a tela antes da aprovação do usuário.</string>
+    <string name="input_service_label">Scantruck Suporte - Controle</string>
+    <string name="app_is_open">Scantruck Suporte está aberto</string>
+</resources>

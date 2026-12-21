@@ -2972,8 +2972,8 @@ class _PrivacyModeButton extends StatelessWidget {
         icon: Icon(active ? Icons.visibility_off : Icons.visibility,
             color: Colors.white, size: 20),
         tooltip: active
-            ? 'Mostrar a tela do cliente'
-            : 'Deixar a tela do cliente preta',
+            ? 'Show the client screen'
+            : 'Blank the client screen',
         onPressed: toggle.onChanged == null
             ? null
             : () => toggle.onChanged!(!active),
@@ -2999,9 +2999,9 @@ class _ComputerSummaryButton extends StatelessWidget {
     if (summary is! Map<String, dynamic>) return const Offstage();
     return _IconMenuButton(
       icon: const Icon(Icons.computer, color: Colors.white, size: 20),
-      tooltip: 'Dados do computador do cliente',
+      tooltip: 'Client computer',
       onPressed: () => showComputerSummary(
-          ffi.dialogManager, 'Computador do cliente', summary),
+          ffi.dialogManager, translate('Client computer'), summary),
       color: _ToolbarTheme.blueColor,
       hoverColor: _ToolbarTheme.hoverBlueColor,
     );

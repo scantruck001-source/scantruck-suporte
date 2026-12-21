@@ -20,8 +20,8 @@ class ScantruckSupportButtons extends StatelessWidget {
         ElevatedButton.icon(
           onPressed: _openWhatsApp,
           icon: const Icon(Icons.chat, size: 16),
-          label: const Text('Chamar no WhatsApp',
-              style: TextStyle(fontSize: 12)),
+          label: Text(translate('Chat on WhatsApp'),
+              style: const TextStyle(fontSize: 12)),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF128C4A),
             foregroundColor: Colors.white,
@@ -32,8 +32,8 @@ class ScantruckSupportButtons extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: _showThisComputer,
           icon: const Icon(Icons.computer, size: 16),
-          label: const Text('Dados do computador',
-              style: TextStyle(fontSize: 12)),
+          label: Text(translate('Computer info'),
+              style: const TextStyle(fontSize: 12)),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
           ),
@@ -46,13 +46,14 @@ class ScantruckSupportButtons extends StatelessWidget {
   Future<void> _openWhatsApp() async {
     final id = gFFI.serverModel.serverId.text;
     await launchUrl(Uri.https('wa.me', '/$_kWhatsApp',
-        {'text': 'Olá! Preciso de suporte. Meu ID é $id'}));
+        {'text': '${translate('Hello! I need support. My ID is')} $id'}));
   }
 
   Future<void> _showThisComputer() async {
     final info = jsonDecode(await bind.mainGetComputerSummary())
         as Map<String, dynamic>;
-    showComputerSummary(gFFI.dialogManager, 'Dados deste computador', info);
+    showComputerSummary(
+        gFFI.dialogManager, translate('This computer'), info);
   }
 }
 
@@ -61,31 +62,37 @@ double _gb(dynamic bytes) => (bytes as num) / (1024 * 1024 * 1024);
 String _uptime(dynamic seconds) {
   final d = Duration(seconds: (seconds as num).toInt());
   return d.inDays > 0
-      ? '${d.inDays} dia(s) e ${d.inHours % 24} h'
-      : '${d.inHours} h e ${d.inMinutes % 60} min';
+      ? '${d.inDays} d ${d.inHours % 24} h'
+      : '${d.inHours} h ${d.inMinutes % 60} min';
 }
 
 void showComputerSummary(OverlayDialogManager dialogManager, String title,
     Map<String, dynamic> info) {
   final lines = <List<String>>[
-    ['Computador', '${info['hostname'] ?? ''}'],
-    if ('${info['model'] ?? ''}'.isNotEmpty) ['Modelo', '${info['model']}'],
-    ['Sistema', '${info['os'] ?? ''}'],
-    ['Processador', '${info['cpu'] ?? ''}'],
-    if (info['uptime'] is num) ['Ligado há', _uptime(info['uptime'])],
+    [translate('Computer name'), '${info['hostname'] ?? ''}'],
+    if ('${info['model'] ?? ''}'.isNotEmpty) 
+      [translate('Computer model'), '${info['model']}'],
+    [translate('Operating system'), '${info['os'] ?? ''}'],
+    [translate('Processor'), '${info['cpu'] ?? ''}'],
+    if (info['uptime'] is num) 
+      [translate('Running for'), _uptime(info['uptime'])],
   ];
   final usage = <Map<String, dynamic>>[
     if (info['memory_total'] is num && info['memory_free'] is num)
       {
-        'name': 'Memória',
+        'name': translate('Memory'),
         'free': info['memory_free'],
         'total': info['memory_total']
       },
     for (final d in (info['disks'] as List<dynamic>? ?? []))
-      {'name': 'Disco ${d['name']}', 'free': d['free'], 'total': d['total']},
+      {
+        'name': '${translate('Disk')} ${d['name']}',
+        'free': d['free'],
+        'total': d['total']
+      },
   ];
   String usageText(Map<String, dynamic> u) =>
-      '${_gb(u['free']).toStringAsFixed(1)} GB livres de '
+      '${_gb(u['free']).toStringAsFixed(1)} ${translate('GB free of')} '
       '${_gb(u['total']).toStringAsFixed(1)} GB';
   final text = [
     for (final l in lines) '${l[0]}: ${l[1]}',
@@ -105,7 +112,7 @@ void showComputerSummary(OverlayDialogManager dialogManager, String title,
             Expanded(
                 child: Text('${u['name']}',
                     style: const TextStyle(fontWeight: FontWeight.bold))),
-            Text(low ? '${usageText(u)} (quase cheio)' : usageText(u)),
+            Text(low ? '${usageText(u)} (${translate('almost full')})' : usageText(u)),
           ]),
           const SizedBox(height: 4),
           LinearProgressIndicator(

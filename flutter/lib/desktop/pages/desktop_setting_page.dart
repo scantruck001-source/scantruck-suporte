@@ -2566,7 +2566,7 @@ class _AboutState extends State<_About> {
                         'https://github.com/scantruck001-source/scantruck-suporte');
                   },
                   child: Text(
-                    'Código-fonte (AGPL-3.0)',
+                    translate('Source code (AGPL-3.0)'),
                     style: linkStyle,
                   ).marginSymmetric(vertical: 4.0)),
               Container(
@@ -2581,7 +2581,7 @@ class _AboutState extends State<_About> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd. (RustDesk)\nModificado por Scantruck Ferramentas\n$license',
+                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd. (RustDesk)\n${translate('Modified by Scantruck Ferramentas')}\n$license',
                             style: const TextStyle(color: Colors.white),
                           ),
                           Text(

@@ -2,4 +2,6 @@
     <string name="app_name">Scantruck Suporte</string>
     <string name="accessibility_service_description">Allow other devices to control your phone using virtual touch, when Scantruck Suporte screen sharing is established</string>
     <string name="foreground_service_special_use_subtype">Keeps the Scantruck Suporte remote desktop host available for authorized unattended connections and foreground notifications without starting screen capture before user approval.</string>
+    <string name="input_service_label">Scantruck Suporte - Control</string>
+    <string name="app_is_open">Scantruck Suporte is open</string>
 </resources>
