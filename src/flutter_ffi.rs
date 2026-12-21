@@ -1122,7 +1122,7 @@ pub fn main_get_app_name() -> String {
 }
 
 pub fn main_get_computer_summary() -> String {
-    crate::common::get_computer_summary()
+    crate::common::get_computer_summary().to_string()
 }
 
 pub fn main_get_app_name_sync() -> SyncReturn<String> {

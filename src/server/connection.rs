@@ -1975,6 +1975,15 @@ impl Connection {
                 "supported_privacy_mode_impl".into(),
                 json!(privacy_mode::get_supported_privacy_mode_impl()),
             );
+            // A sleeping disk can stall the query, so login never waits long for it.
+            if let Ok(Ok(summary)) = timeout(
+                1_500,
+                hbb_common::tokio::task::spawn_blocking(crate::common::get_computer_summary),
+            )
+            .await
+            {
+                platform_additions.insert("computer_summary".into(), summary);
+            }
         }
         #[cfg(target_os = "macos")]
         {

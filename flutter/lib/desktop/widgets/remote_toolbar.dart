@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common/widgets/audio_input.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/common/widgets/toolbar.dart';
+import 'package:flutter_hbb/desktop/widgets/scantruck_support.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:flutter_hbb/consts.dart';
@@ -847,6 +848,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     }
     if (widget.ffi.connType == ConnType.defaultConn) {
       toolbarItems.add(_PrivacyModeButton(id: widget.id, ffi: widget.ffi));
+      toolbarItems.add(_ComputerSummaryButton(ffi: widget.ffi));
     }
     toolbarItems.add(_ChatMenu(id: widget.id, ffi: widget.ffi));
     if (!isWeb) {
@@ -2981,6 +2983,28 @@ class _PrivacyModeButton extends StatelessWidget {
             : _ToolbarTheme.hoverBlueColor,
       );
     });
+  }
+}
+
+class _ComputerSummaryButton extends StatelessWidget {
+  final FFI ffi;
+  const _ComputerSummaryButton({Key? key, required this.ffi})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final summary = Provider.of<FfiModel>(context)
+        .pi
+        .platformAdditions['computer_summary'];
+    if (summary is! Map<String, dynamic>) return const Offstage();
+    return _IconMenuButton(
+      icon: const Icon(Icons.computer, color: Colors.white, size: 20),
+      tooltip: 'Dados do computador do cliente',
+      onPressed: () => showComputerSummary(
+          ffi.dialogManager, 'Computador do cliente', summary),
+      color: _ToolbarTheme.blueColor,
+      hoverColor: _ToolbarTheme.hoverBlueColor,
+    );
   }
 }
 

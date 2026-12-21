@@ -4953,3 +4953,19 @@ ProcessId=10136
         assert_eq!(pids.len(), 0);
     }
 }
+
+pub fn get_computer_model() -> String {
+    let Ok(bios) = RegKey::predef(HKEY_LOCAL_MACHINE)
+        .open_subkey_with_flags("HARDWARE\\DESCRIPTION\\System\\BIOS", KEY_READ)
+    else {
+        return "".to_owned();
+    };
+    let read = |name: &str| bios.get_value::<String, _>(name).unwrap_or_default();
+    format!(
+        "{} {}",
+        read("SystemManufacturer").trim(),
+        read("SystemProductName").trim()
+    )
+    .trim()
+    .to_owned()
+}

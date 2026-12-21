@@ -30,7 +30,7 @@ class ScantruckSupportButtons extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
-          onPressed: _showComputerSummary,
+          onPressed: _showThisComputer,
           icon: const Icon(Icons.computer, size: 16),
           label: const Text('Dados do computador',
               style: TextStyle(fontSize: 12)),
@@ -49,30 +49,95 @@ class ScantruckSupportButtons extends StatelessWidget {
         {'text': 'Olá! Preciso de suporte. Meu ID é $id'}));
   }
 
-  Future<void> _showComputerSummary() async {
+  Future<void> _showThisComputer() async {
     final info = jsonDecode(await bind.mainGetComputerSummary())
         as Map<String, dynamic>;
-    final disks = (info['disks'] as List<dynamic>? ?? []).join('\n');
-    final text = [
-      'Computador: ${info['hostname'] ?? ''}',
-      'Sistema: ${info['os'] ?? ''}',
-      'Processador: ${info['cpu'] ?? ''}',
-      'Memória: ${info['memory'] ?? ''}',
-      if (disks.isNotEmpty) 'Discos:\n$disks',
-    ].join('\n');
-    gFFI.dialogManager.show((setState, close, context) {
-      return CustomAlertDialog(
-        title: const Text('Dados do computador'),
-        content: SelectableText(text),
-        actions: [
-          dialogButton('Copy', onPressed: () {
-            Clipboard.setData(ClipboardData(text: text));
-            showToast(translate('Copied'));
-          }),
-          dialogButton('Close', onPressed: close, isOutline: true),
-        ],
-        onCancel: close,
-      );
-    });
+    showComputerSummary(gFFI.dialogManager, 'Dados deste computador', info);
   }
+}
+
+double _gb(dynamic bytes) => (bytes as num) / (1024 * 1024 * 1024);
+
+String _uptime(dynamic seconds) {
+  final d = Duration(seconds: (seconds as num).toInt());
+  return d.inDays > 0
+      ? '${d.inDays} dia(s) e ${d.inHours % 24} h'
+      : '${d.inHours} h e ${d.inMinutes % 60} min';
+}
+
+void showComputerSummary(OverlayDialogManager dialogManager, String title,
+    Map<String, dynamic> info) {
+  final lines = <List<String>>[
+    ['Computador', '${info['hostname'] ?? ''}'],
+    if ('${info['model'] ?? ''}'.isNotEmpty) ['Modelo', '${info['model']}'],
+    ['Sistema', '${info['os'] ?? ''}'],
+    ['Processador', '${info['cpu'] ?? ''}'],
+    if (info['uptime'] is num) ['Ligado há', _uptime(info['uptime'])],
+  ];
+  final usage = <Map<String, dynamic>>[
+    if (info['memory_total'] is num && info['memory_free'] is num)
+      {
+        'name': 'Memória',
+        'free': info['memory_free'],
+        'total': info['memory_total']
+      },
+    for (final d in (info['disks'] as List<dynamic>? ?? []))
+      {'name': 'Disco ${d['name']}', 'free': d['free'], 'total': d['total']},
+  ];
+  String usageText(Map<String, dynamic> u) =>
+      '${_gb(u['free']).toStringAsFixed(1)} GB livres de '
+      '${_gb(u['total']).toStringAsFixed(1)} GB';
+  final text = [
+    for (final l in lines) '${l[0]}: ${l[1]}',
+    for (final u in usage) '${u['name']}: ${usageText(u)}',
+  ].join('\n');
+
+  dialogManager.show((setState, close, context) {
+    Widget bar(Map<String, dynamic> u) {
+      final total = (u['total'] as num).toDouble();
+      final used =
+          total <= 0 ? 0.0 : (1 - (u['free'] as num) / total).clamp(0.0, 1.0);
+      final low = used > 0.9;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Expanded(
+                child: Text('${u['name']}',
+                    style: const TextStyle(fontWeight: FontWeight.bold))),
+            Text(low ? '${usageText(u)} (quase cheio)' : usageText(u)),
+          ]),
+          const SizedBox(height: 4),
+          LinearProgressIndicator(
+            value: used.toDouble(),
+            minHeight: 8,
+            color: low ? MyTheme.accent : const Color(0xFF128C4A),
+            backgroundColor: Colors.grey.withOpacity(0.25),
+          ),
+        ],
+      ).marginOnly(top: 12);
+    }
+
+    return CustomAlertDialog(
+      title: Text(title),
+      contentBoxConstraints: const BoxConstraints(minWidth: 460, maxWidth: 520),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final l in lines)
+            SelectableText('${l[0]}: ${l[1]}').marginOnly(bottom: 6),
+          for (final u in usage) bar(u),
+        ],
+      ),
+      actions: [
+        dialogButton('Copy', onPressed: () {
+          Clipboard.setData(ClipboardData(text: text));
+          showToast(translate('Copied'));
+        }),
+        dialogButton('Close', onPressed: close, isOutline: true),
+      ],
+      onCancel: close,
+    );
+  });
 }

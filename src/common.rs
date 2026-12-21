@@ -933,27 +933,33 @@ pub fn hostname() -> String {
 }
 
 #[inline]
-pub fn get_computer_summary() -> String {
+pub fn get_computer_summary() -> serde_json::Value {
     #[allow(unused_mut)]
     let mut out = get_sysinfo();
     #[cfg(windows)]
     {
-        const GB: f64 = 1024. * 1024. * 1024.;
-        let disks: Vec<String> = hbb_common::sysinfo::Disks::new_with_refreshed_list()
+        use hbb_common::sysinfo::{Disks, System};
+        let mut system = System::new();
+        system.refresh_memory();
+        out["memory_total"] = json!(system.total_memory());
+        out["memory_free"] = json!(system.available_memory());
+        out["uptime"] = json!(system.uptime());
+        out["model"] = json!(crate::platform::windows::get_computer_model());
+        let disks: Vec<serde_json::Value> = Disks::new_with_refreshed_list()
             .list()
             .iter()
+            .filter(|d| d.total_space() > 0)
             .map(|d| {
-                format!(
-                    "{} {:.0} GB livres de {:.0} GB",
-                    d.mount_point().display(),
-                    d.available_space() as f64 / GB,
-                    d.total_space() as f64 / GB
-                )
+                json!({
+                    "name": d.mount_point().to_string_lossy(),
+                    "free": d.available_space(),
+                    "total": d.total_space(),
+                })
             })
             .collect();
         out["disks"] = json!(disks);
     }
-    out.to_string()
+    out
 }
 
 pub fn get_sysinfo() -> serde_json::Value {
