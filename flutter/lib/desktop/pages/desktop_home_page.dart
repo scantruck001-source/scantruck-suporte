@@ -93,7 +93,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
-      const ScantruckSupportButtons(),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -112,6 +111,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           }
         },
       ),
+      const ScantruckSupportButtons(),
     ];
     if (isIncomingOnly) {
       children.addAll([
