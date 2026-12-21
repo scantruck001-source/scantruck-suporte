@@ -39,7 +39,8 @@ void main() {
     for (final size in const [Size(320, 568), Size(360, 800), Size(430, 932)]) {
       await show(tester, size);
       expect(find.byType(NavigationRail), findsNothing);
-      expect(tester.getTopLeft(find.text('permissions')).dx, 0);
+      expect(tester.getTopLeft(find.text('permissions')).dy,
+          greaterThan(tester.getTopLeft(find.byIcon(Icons.copy)).dy));
     }
   });
 
