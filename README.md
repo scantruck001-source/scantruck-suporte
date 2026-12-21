@@ -8,5 +8,6 @@ Programa de acesso remoto da Scantruck Ferramentas (https://scantruck.com.br).
 
 - Nome, logo, ícones e cores
 - Servidor e chave pública padrão (`suporte.scantruck.com.br`)
-- Montagem automática apenas para Windows x64 (`.github/workflows/windows.yml`)
+- Montagem automática para Windows x64 e Android arm64 (`.github/workflows/montar.yml`)
+- Aviso da Scantruck na janela de privacidade, botão de tela preta na barra, envio de arquivos mais rápido, botão do WhatsApp e dados do computador
 - `libs/hbb_common` incluída diretamente no repositório (original: https://github.com/rustdesk/hbb_common, commit 229b904508364c8997aad0fb5af57effac859f60)

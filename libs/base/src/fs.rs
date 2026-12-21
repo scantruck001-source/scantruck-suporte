@@ -1339,10 +1339,36 @@ async fn init_jobs(jobs: &mut Vec<TransferJob>, stream: &mut hbb_common::Stream)
     Ok(())
 }
 
+// Timers tick as slowly as ~15 ms on Windows, so one block per tick caps the rate at a few MB/s.
+// `send` waits for the socket, so a slow link still sends a single block per call.
+const READ_JOB_TIME_SLICE: std::time::Duration = std::time::Duration::from_millis(20);
+
+async fn send_more_blocks(
+    job: &mut TransferJob,
+    stream: &mut hbb_common::Stream,
+    started: std::time::Instant,
+) -> ResultType<()> {
+    // Stop at the end of a file: the next one is opened by `init_jobs`.
+    while started.elapsed() < READ_JOB_TIME_SLICE && job.data_stream.is_some() {
+        match job.read().await {
+            Ok(Some(block)) => stream.send(&new_block(block)).await?,
+            Ok(None) => break,
+            Err(err) => {
+                stream
+                    .send(&new_error(job.id(), err, job.file_num()))
+                    .await?;
+                break;
+            }
+        }
+    }
+    Ok(())
+}
+
 pub async fn handle_read_jobs(
     jobs: &mut Vec<TransferJob>,
     stream: &mut hbb_common::Stream,
 ) -> ResultType<String> {
+    let started = std::time::Instant::now();
     init_jobs(jobs, stream).await?;
 
     let mut job_log = Default::default();
@@ -1359,6 +1385,7 @@ pub async fn handle_read_jobs(
             }
             Ok(Some(block)) => {
                 stream.send(&new_block(block)).await?;
+                send_more_blocks(job, stream, started).await?;
             }
             Ok(None) => {
                 if job.job_completed() {

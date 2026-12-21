@@ -933,6 +933,29 @@ pub fn hostname() -> String {
 }
 
 #[inline]
+pub fn get_computer_summary() -> String {
+    #[allow(unused_mut)]
+    let mut out = get_sysinfo();
+    #[cfg(windows)]
+    {
+        const GB: f64 = 1024. * 1024. * 1024.;
+        let disks: Vec<String> = hbb_common::sysinfo::Disks::new_with_refreshed_list()
+            .list()
+            .iter()
+            .map(|d| {
+                format!(
+                    "{} {:.0} GB livres de {:.0} GB",
+                    d.mount_point().display(),
+                    d.available_space() as f64 / GB,
+                    d.total_space() as f64 / GB
+                )
+            })
+            .collect();
+        out["disks"] = json!(disks);
+    }
+    out.to_string()
+}
+
 pub fn get_sysinfo() -> serde_json::Value {
     use hbb_common::sysinfo::System;
     let mut system = System::new();

@@ -845,6 +845,9 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     if (widget.ffi.connType == ConnType.defaultConn) {
       toolbarItems.add(_KeyboardMenu(id: widget.id, ffi: widget.ffi));
     }
+    if (widget.ffi.connType == ConnType.defaultConn) {
+      toolbarItems.add(_PrivacyModeButton(id: widget.id, ffi: widget.ffi));
+    }
     toolbarItems.add(_ChatMenu(id: widget.id, ffi: widget.ffi));
     if (!isWeb) {
       toolbarItems.add(_VoiceCallMenu(id: widget.id, ffi: widget.ffi));
@@ -2940,6 +2943,44 @@ class _VoiceCallMenu extends StatelessWidget {
       color: _ToolbarTheme.redColor,
       hoverColor: _ToolbarTheme.hoverRedColor,
     );
+  }
+}
+
+class _PrivacyModeButton extends StatelessWidget {
+  final String id;
+  final FFI ffi;
+  const _PrivacyModeButton({Key? key, required this.id, required this.ffi})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final ffiModel = Provider.of<FfiModel>(context);
+    final privacyModeState = PrivacyModeState.find(id);
+    return Obx(() {
+      final active = privacyModeState.isNotEmpty;
+      if (!active &&
+          !(ffiModel.pi.features.privacyMode && ffiModel.keyboard)) {
+        return const Offstage();
+      }
+      final toggles = toolbarPrivacyMode(privacyModeState, context, id, ffi);
+      if (toggles.isEmpty) return const Offstage();
+      final toggle =
+          toggles.firstWhereOrNull((e) => e.value) ?? toggles.first;
+      return _IconMenuButton(
+        icon: Icon(active ? Icons.visibility_off : Icons.visibility,
+            color: Colors.white, size: 20),
+        tooltip: active
+            ? 'Mostrar a tela do cliente'
+            : 'Deixar a tela do cliente preta',
+        onPressed: toggle.onChanged == null
+            ? null
+            : () => toggle.onChanged!(!active),
+        color: active ? _ToolbarTheme.redColor : _ToolbarTheme.blueColor,
+        hoverColor: active
+            ? _ToolbarTheme.hoverRedColor
+            : _ToolbarTheme.hoverBlueColor,
+      );
+    });
   }
 }
 
