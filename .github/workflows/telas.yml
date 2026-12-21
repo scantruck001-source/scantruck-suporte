@@ -1,0 +1,32 @@
+name: Conferir telas
+on:
+  push:
+    branches: [android-responsivo]
+permissions:
+  contents: read
+jobs:
+  generate-bridge:
+    uses: ./.github/workflows/bridge.yml
+  conferir:
+    needs: generate-bridge
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      with:
+        submodules: recursive
+    - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+      with:
+        channel: stable
+        flutter-version: 3.24.5
+    - run: git -C "$(dirname "$(dirname "$(which flutter)")")" apply "$GITHUB_WORKSPACE/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
+    - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      with:
+        name: bridge-artifact
+        path: ./
+    - working-directory: flutter
+      run: |
+        flutter pub get
+        flutter test test/adaptive_test.dart
+        dart format lib/mobile/pages/remote_page.dart lib/mobile/pages/home_page.dart lib/mobile/pages/server_page.dart lib/mobile/widgets/adaptive.dart
+        git --no-pager diff -- lib
+        flutter analyze --no-fatal-infos --no-fatal-warnings lib/mobile lib/desktop lib/main.dart
