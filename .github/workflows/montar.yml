@@ -260,6 +260,8 @@ jobs:
     - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
       with:
         name: ScantruckSuporte-windows
+    - name: Copia que ja abre no instalador
+      run: cp ScantruckSuporte.exe ScantruckSuporte-install.exe
     - name: Publicar
       uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844
       with:
@@ -270,7 +272,9 @@ jobs:
 
 
           Baseado no RustDesk 1.5.0, licença AGPL-3.0. O código-fonte está neste repositório.'
-        files: ScantruckSuporte.exe
+        files: |
+          ScantruckSuporte.exe
+          ScantruckSuporte-install.exe
   publicar-android:
     needs:
     - build-android
