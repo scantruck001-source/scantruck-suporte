@@ -292,11 +292,6 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     final customClientSection = CustomSettingsSection(
         child: Column(
       children: [
-        if (bind.isCustomClient())
-          Align(
-            alignment: Alignment.center,
-            child: loadPowered(context),
-          ),
         Align(
           alignment: Alignment.center,
           child: loadLogo(),
@@ -1065,6 +1060,17 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
               onPressed: (context) =>
                   launchUrlString('https://rustdesk.com/privacy.html'),
               leading: Icon(Icons.privacy_tip),
+            ),
+            SettingsTile(
+              title: Text(translate("Source code (AGPL-3.0)")),
+              value: Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                    'Copyright © Purslane Tech Pte. Ltd. (RustDesk)\n${translate('Modified by Scantruck Ferramentas')}'),
+              ),
+              onPressed: (context) => launchUrlString(
+                  'https://github.com/scantruck001-source/scantruck-suporte'),
+              leading: Icon(Icons.code),
             )
           ],
         ),
