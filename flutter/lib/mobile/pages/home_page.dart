@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/mobile/widgets/adaptive.dart';
 import 'package:flutter_hbb/mobile/pages/server_page.dart';
 import 'package:flutter_hbb/mobile/pages/settings_page.dart';
 import 'package:flutter_hbb/web/settings_page.dart';
@@ -79,32 +80,47 @@ class HomePageState extends State<HomePage> {
             title: appTitle(),
             actions: _pages.elementAt(_selectedIndex).appBarActions,
           ),
-          bottomNavigationBar: BottomNavigationBar(
-            key: navigationBarKey,
-            items: _pages
-                .map((page) =>
-                    BottomNavigationBarItem(icon: page.icon, label: page.title))
-                .toList(),
-            currentIndex: _selectedIndex,
-            type: BottomNavigationBarType.fixed,
-            selectedItemColor: MyTheme.accent, //
-            unselectedItemColor: MyTheme.darkGray,
-            onTap: (index) => setState(() {
-              // close chat overlay when go chat page
-              if (_selectedIndex != index) {
-                _selectedIndex = index;
-                if (isChatPageCurrentTab) {
-                  gFFI.chatModel.hideChatIconOverlay();
-                  gFFI.chatModel.hideChatWindowOverlay();
-                  gFFI.chatModel.mobileClearClientUnread(
-                      gFFI.chatModel.currentKey.connId);
-                }
-              }
-            }),
+          // Kept in the tree when hidden: other code reaches it by navigationBarKey.
+          bottomNavigationBar: Offstage(
+            offstage: useSideNavigation(context),
+            child: BottomNavigationBar(
+              key: navigationBarKey,
+              items: _pages
+                  .map((page) => BottomNavigationBarItem(
+                      icon: page.icon, label: page.title))
+                  .toList(),
+              currentIndex: _selectedIndex,
+              type: BottomNavigationBarType.fixed,
+              selectedItemColor: MyTheme.accent, //
+              unselectedItemColor: MyTheme.darkGray,
+              onTap: _onPageSelected,
+            ),
           ),
-          body: _pages.elementAt(_selectedIndex),
+          body: AdaptiveBody(
+            destinations: _pages
+                .map((page) => (icon: page.icon, label: page.title))
+                .toList(),
+            selectedIndex: _selectedIndex,
+            onSelected: _onPageSelected,
+            selectedColor: MyTheme.accent,
+            unselectedColor: MyTheme.darkGray,
+            child: _pages.elementAt(_selectedIndex),
+          ),
         ));
   }
+
+  void _onPageSelected(int index) => setState(() {
+        // close chat overlay when go chat page
+        if (_selectedIndex != index) {
+          _selectedIndex = index;
+          if (isChatPageCurrentTab) {
+            gFFI.chatModel.hideChatIconOverlay();
+            gFFI.chatModel.hideChatWindowOverlay();
+            gFFI.chatModel
+                .mobileClearClientUnread(gFFI.chatModel.currentKey.connId);
+          }
+        }
+      });
 
   Widget appTitle() {
     final currentUser = gFFI.chatModel.currentUser;
