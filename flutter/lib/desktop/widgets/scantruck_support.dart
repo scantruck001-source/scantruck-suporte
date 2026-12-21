@@ -9,6 +9,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 const _kWhatsApp = '5544999779090';
 
+// Raise it on every published build: the RustDesk version below it doesn't change.
+const kScantruckVersion = '1.8';
+
 class ScantruckSupportButtons extends StatelessWidget {
   const ScantruckSupportButtons({Key? key}) : super(key: key);
 
@@ -28,6 +31,9 @@ class ScantruckSupportButtons extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
           ),
         ),
+        const Text('Scantruck Suporte $kScantruckVersion',
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 11))
+            .marginOnly(top: 8),
       ],
     ).marginSymmetric(horizontal: 14);
   }

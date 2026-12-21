@@ -2949,6 +2949,13 @@ class _VoiceCallMenu extends StatelessWidget {
   }
 }
 
+// Same size as the SVG buttons.
+Widget _toolbarIcon(IconData icon) => SizedBox(
+      width: _ToolbarTheme.buttonSize,
+      height: _ToolbarTheme.buttonSize,
+      child: Icon(icon, color: Colors.white, size: 20),
+    );
+
 class _PrivacyModeButton extends StatelessWidget {
   final String id;
   final FFI ffi;
@@ -2970,8 +2977,7 @@ class _PrivacyModeButton extends StatelessWidget {
       final toggle =
           toggles.firstWhereOrNull((e) => e.value) ?? toggles.first;
       return _IconMenuButton(
-        icon: Icon(active ? Icons.visibility_off : Icons.visibility,
-            color: Colors.white, size: 20),
+        icon: _toolbarIcon(active ? Icons.visibility_off : Icons.visibility),
         tooltip: active
             ? 'Show the client screen'
             : 'Blank the client screen',
@@ -2999,7 +3005,7 @@ class _ComputerSummaryButton extends StatelessWidget {
         .platformAdditions['computer_summary'];
     if (summary is! Map<String, dynamic>) return const Offstage();
     return _IconMenuButton(
-      icon: const Icon(Icons.computer, color: Colors.white, size: 20),
+      icon: _toolbarIcon(Icons.computer),
       tooltip: 'Client computer',
       onPressed: () => showComputerSummary(
           ffi.dialogManager, translate('Client computer'), summary),
@@ -3024,7 +3030,7 @@ class _TechnicianAccessButton extends StatelessWidget {
       return const Offstage();
     }
     return _IconMenuButton(
-      icon: const Icon(Icons.vpn_key, color: Colors.white, size: 20),
+      icon: _toolbarIcon(Icons.vpn_key),
       tooltip: 'Ask for permanent access',
       onPressed: () {
         bind.sessionRequestTechnicianAccess(sessionId: ffi.sessionId);

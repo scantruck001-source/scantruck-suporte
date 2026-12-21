@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/main.dart' show showCmWindow;
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:get/get.dart';
 
@@ -122,6 +123,8 @@ Future<bool> _isLocalClick(int connId) async {
 }
 
 void showTechnicianRequest(int connId, String name) {
+  // The window is often minimized, and the question would go unseen.
+  showCmWindow().then((_) => windowOnTop(null));
   gFFI.dialogManager.show((setState, close, context) {
     answer(bool accept) async {
       if (accept && !await _isLocalClick(connId)) {
