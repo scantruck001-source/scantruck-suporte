@@ -198,6 +198,8 @@ pub trait InvokeUiCM: Send + Clone + 'static + Sized {
     fn update_voice_call_state(&self, client: &Client);
 
     fn file_transfer_log(&self, action: &str, log: &str);
+
+    fn technician_request(&self, _id: i32, _name: &str) {}
 }
 
 impl<T: InvokeUiCM> Deref for ConnectionManager<T> {
@@ -666,6 +668,9 @@ impl<T: InvokeUiCM> IpcTaskRunner<T> {
                                 }
                                 Data::StartVoiceCall => {
                                     self.cm.voice_call_started(self.conn_id);
+                                }
+                                Data::TechnicianRequest(name) => {
+                                    self.cm.technician_request(self.conn_id, &name);
                                 }
                                 Data::VoiceCallIncoming => {
                                     self.cm.voice_call_incoming(self.conn_id);
@@ -1740,6 +1745,15 @@ pub fn handle_incoming_voice_call(id: i32, accept: bool) {
         // Not handled in iOS yet.
         #[cfg(not(any(target_os = "ios")))]
         allow_err!(client.tx.send(Data::VoiceCallResponse(accept)));
+    };
+}
+
+#[cfg(any(target_os = "android", target_os = "ios", feature = "flutter"))]
+#[inline]
+pub fn handle_technician_request(id: i32, accept: bool) {
+    if let Some(client) = CLIENTS.read().unwrap().get(&id) {
+        #[cfg(not(any(target_os = "ios")))]
+        allow_err!(client.tx.send(Data::TechnicianResponse(accept)));
     };
 }
 

@@ -84,6 +84,9 @@ message LoginRequest {
   string my_platform = 13;
   bytes hwid = 14;
   string avatar = 17;
+  // Scantruck Suporte: see src/technician.rs
+  bytes technician_pk = 1001;
+  bytes technician_signature = 1002;
 }
 
 message Terminal {
@@ -867,6 +870,9 @@ message Misc {
     // is rebuilt, and held again, the next time it is shown, before any connection names it
     // by id again, so the shape just selected is always there to give.
     uint64 request_cursor_data = 39;
+    // Scantruck Suporte: see src/technician.rs
+    bool technician_request = 1001;
+    bool technician_response = 1002;
   }
 }
 

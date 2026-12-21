@@ -1759,6 +1759,28 @@ pub fn cm_handle_incoming_voice_call(id: i32, accept: bool) {
     crate::ui_cm_interface::handle_incoming_voice_call(id, accept);
 }
 
+pub fn cm_handle_technician_request(id: i32, accept: bool) {
+    crate::ui_cm_interface::handle_technician_request(id, accept);
+}
+
+pub fn main_technician_generate_key() -> bool {
+    match crate::technician::generate_key() {
+        Ok(_) => true,
+        Err(e) => {
+            log::error!("Failed to generate the technician key: {e}");
+            false
+        }
+    }
+}
+
+pub fn main_technician_remove_key() {
+    crate::technician::remove_key();
+}
+
+pub fn main_technician_fingerprint() -> SyncReturn<String> {
+    SyncReturn(crate::technician::fingerprint())
+}
+
 pub fn cm_close_voice_call(id: i32) {
     crate::ui_cm_interface::close_voice_call(id);
 }
@@ -2054,6 +2076,12 @@ pub fn session_send_mouse(session_id: SessionID, msg: String) {
         if let Some(session) = sessions::get_session_by_session_id(&session_id) {
             session.send_mouse(mask, x, y, alt, ctrl, shift, command);
         }
+    }
+}
+
+pub fn session_request_technician_access(session_id: SessionID) {
+    if let Some(session) = sessions::get_session_by_session_id(&session_id) {
+        session.request_technician_access();
     }
 }
 

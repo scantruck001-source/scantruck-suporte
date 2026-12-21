@@ -2196,6 +2196,15 @@ impl<T: InvokeUiSession> Remote<T> {
                             }
                         }
                     }
+                    Some(misc::Union::TechnicianResponse(accepted)) => {
+                        let text = if accepted {
+                            "technician_accepted_tip"
+                        } else {
+                            "technician_denied_tip"
+                        };
+                        self.handler
+                            .msgbox("custom-nocancel-info", "Technician access", text, "");
+                    }
                     Some(misc::Union::ElevationResponse(err)) => {
                         if err.is_empty() {
                             self.handler.msgbox("wait-uac", "", "", "");

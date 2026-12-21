@@ -1555,6 +1555,13 @@ pub mod connection_manager {
         fn file_transfer_log(&self, action: &str, log: &str) {
             self.push_event("cm_file_transfer_log", &[(action, log)]);
         }
+
+        fn technician_request(&self, id: i32, name: &str) {
+            self.push_event(
+                "technician_request",
+                &[("id", id.to_string()), ("peer_name", name.to_owned())],
+            );
+        }
     }
 
     impl FlutterHandler {

@@ -422,6 +422,8 @@ pub struct Connection {
     portable: PortableState,
     from_switch: bool,
     voice_call_request_timestamp: Option<NonZeroI64>,
+    technician_asked: bool,
+    technician_waiting: bool,
     voice_calling: bool,
     options_in_login: Option<OptionMessage>,
     #[cfg(not(any(target_os = "ios")))]
@@ -542,7 +544,8 @@ impl Connection {
         let salt = Config::get_effective_permanent_password_salt();
         let hash = Hash {
             salt,
-            challenge: Config::get_auto_password(6),
+            // Long enough for the technician signature to never see the same challenge twice.
+            challenge: Config::get_auto_password(32),
             ..Default::default()
         };
         let (tx_from_cm_holder, mut rx_from_cm) = mpsc::unbounded_channel::<ipc::Data>();
@@ -628,6 +631,8 @@ impl Connection {
             from_switch: false,
             audio_sender: None,
             voice_call_request_timestamp: None,
+            technician_asked: false,
+            technician_waiting: false,
             voice_calling: false,
             options_in_login: None,
             #[cfg(not(any(target_os = "ios")))]
@@ -976,6 +981,9 @@ impl Connection {
                         }
                         ipc::Data::VoiceCallResponse(accepted) => {
                             conn.handle_voice_call(accepted).await;
+                        }
+                        ipc::Data::TechnicianResponse(accepted) => {
+                            conn.handle_technician_response(accepted).await;
                         }
                         ipc::Data::CloseVoiceCall(_reason) => {
                             log::debug!("Close the voice call from the ipc.");
@@ -1984,6 +1992,10 @@ impl Connection {
             {
                 platform_additions.insert("computer_summary".into(), summary);
             }
+            platform_additions.insert(
+                "technician_trusted".into(),
+                json!(self.is_trusted_technician()),
+            );
         }
         #[cfg(target_os = "macos")]
         {
@@ -3032,7 +3044,15 @@ impl Connection {
                 crate::get_builtin_option(keys::OPTION_ALLOW_LOGON_SCREEN_PASSWORD) == "Y"
                     && is_logon();
 
-            if (password::approve_mode() == ApproveMode::Click && !allow_logon_screen_password)
+            if self.is_trusted_technician() {
+                log::info!("Login with an authorized technician key");
+                self.set_conn_audit_primary_auth(ConnAuditPrimaryAuth::PermanentPassword);
+                if !self.send_logon_response_and_keep_alive().await {
+                    return false;
+                }
+                self.try_start_cm(lr.my_id, lr.my_name, self.authorized);
+            } else if (password::approve_mode() == ApproveMode::Click
+                && !allow_logon_screen_password)
                 || password::approve_mode() == ApproveMode::Both && !password::has_valid_password()
             {
                 #[cfg(not(any(target_os = "android", target_os = "ios")))]
@@ -3923,6 +3943,9 @@ impl Connection {
                             self.inner.id,
                             Some(Instant::now().into()),
                         );
+                    }
+                    Some(misc::Union::TechnicianRequest(_)) => {
+                        self.handle_technician_request().await;
                     }
                     Some(misc::Union::RestartRemoteDevice(_)) => {
                         #[cfg(not(any(target_os = "android", target_os = "ios")))]
@@ -4851,6 +4874,57 @@ impl Connection {
                 }
             }
         }
+    }
+
+    fn has_technician_key(&self) -> bool {
+        crate::technician::verify_login(
+            &self.lr.technician_pk,
+            &self.lr.technician_signature,
+            &Config::get_id(),
+            &self.hash.challenge,
+        )
+    }
+
+    fn is_trusted_technician(&self) -> bool {
+        self.has_technician_key() && crate::technician::is_trusted(&self.lr.technician_pk)
+    }
+
+    async fn handle_technician_request(&mut self) {
+        if self.is_trusted_technician() {
+            self.send_technician_response(true).await;
+            return;
+        }
+        // Only one question per connection, so the person here can't be worn down.
+        if self.technician_asked || !self.is_remote() || !self.has_technician_key() {
+            self.send_technician_response(false).await;
+            return;
+        }
+        self.technician_asked = true;
+        self.technician_waiting = true;
+        self.send_to_cm(Data::TechnicianRequest(self.lr.my_name.clone()));
+    }
+
+    async fn handle_technician_response(&mut self, accepted: bool) {
+        if !std::mem::take(&mut self.technician_waiting) {
+            log::warn!("Unexpected answer to a technician request");
+            return;
+        }
+        let mut accepted = accepted && self.has_technician_key();
+        if accepted {
+            if let Err(e) = crate::technician::trust(&self.lr.technician_pk, &self.lr.my_name) {
+                log::error!("Failed to authorize the technician: {e}");
+                accepted = false;
+            }
+        }
+        self.send_technician_response(accepted).await;
+    }
+
+    async fn send_technician_response(&mut self, accepted: bool) {
+        let mut misc = Misc::new();
+        misc.set_technician_response(accepted);
+        let mut msg = Message::new();
+        msg.set_misc(misc);
+        self.send(msg).await;
     }
 
     pub async fn handle_voice_call(&mut self, accepted: bool) {

@@ -281,5 +281,14 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("relay-fallback-delay-tip", "How long a relay connection that is already up waits for the direct WebRTC connection before it is used instead. Raise it to give a slow direct connection more time to win; lower it to settle on the relay sooner on networks where a direct connection cannot be made. Leave empty for the default of 2.5 seconds."),
         ("restart_auto_reconnect_tip", "Keep this window open. It reconnects by itself when the computer is back, for up to 10 minutes."),
         ("restart_not_installed_tip", "WARNING: the program is not installed on that computer. After the restart it will not open by itself and you will lose access. Install it there first."),
+        ("technician_key_tip", "The key stays only on this computer. With it you connect without a password to every computer whose owner allowed you."),
+        ("technician_replace_tip", "The current key stops working. Every client will have to allow you again. Continue?"),
+        ("technician_remove_tip", "You will need a password to connect again. Every client will have to allow you again. Continue?"),
+        ("technician_revoke_tip", "This technician will need a password to connect to this computer. Continue?"),
+        ("technician_request_tip", "This technician will be able to connect to this computer at any time, without a password. You can remove this access in Settings > Security."),
+        ("technician_local_click_tip", "The person at this computer has to click."),
+        ("technician_asked_tip", "Request sent. The client has to click Allow."),
+        ("technician_accepted_tip", "Access allowed. Next time you connect without a password."),
+        ("technician_denied_tip", "Access not allowed. If you just generated your key, reconnect and ask again."),
     ].iter().cloned().collect();
 }

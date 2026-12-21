@@ -849,6 +849,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     if (widget.ffi.connType == ConnType.defaultConn) {
       toolbarItems.add(_PrivacyModeButton(id: widget.id, ffi: widget.ffi));
       toolbarItems.add(_ComputerSummaryButton(ffi: widget.ffi));
+      toolbarItems.add(_TechnicianAccessButton(ffi: widget.ffi));
     }
     toolbarItems.add(_ChatMenu(id: widget.id, ffi: widget.ffi));
     if (!isWeb) {
@@ -3002,6 +3003,33 @@ class _ComputerSummaryButton extends StatelessWidget {
       tooltip: 'Client computer',
       onPressed: () => showComputerSummary(
           ffi.dialogManager, translate('Client computer'), summary),
+      color: _ToolbarTheme.blueColor,
+      hoverColor: _ToolbarTheme.hoverBlueColor,
+    );
+  }
+}
+
+class _TechnicianAccessButton extends StatelessWidget {
+  final FFI ffi;
+  const _TechnicianAccessButton({Key? key, required this.ffi})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    // Missing on versions without technician access.
+    final trusted = Provider.of<FfiModel>(context)
+        .pi
+        .platformAdditions['technician_trusted'];
+    if (trusted != false || bind.mainTechnicianFingerprint().isEmpty) {
+      return const Offstage();
+    }
+    return _IconMenuButton(
+      icon: const Icon(Icons.vpn_key, color: Colors.white, size: 20),
+      tooltip: 'Ask for permanent access',
+      onPressed: () {
+        bind.sessionRequestTechnicianAccess(sessionId: ffi.sessionId);
+        showToast(translate('technician_asked_tip'));
+      },
       color: _ToolbarTheme.blueColor,
       hoverColor: _ToolbarTheme.hoverBlueColor,
     );

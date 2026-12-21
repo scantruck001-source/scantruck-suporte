@@ -3869,7 +3869,11 @@ impl LoginConfigHandler {
         } else {
             Default::default()
         };
+        let (technician_pk, technician_signature) =
+            crate::technician::sign_login(&pure_id, &self.hash.challenge).unwrap_or_default();
         let mut lr = LoginRequest {
+            technician_pk: technician_pk.into(),
+            technician_signature: technician_signature.into(),
             username: pure_id,
             password: password.into(),
             my_id,
