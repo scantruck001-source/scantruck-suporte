@@ -15,6 +15,8 @@ use hbb_common::{
     ResultType,
 };
 use serde_derive::{Deserialize, Serialize};
+#[cfg(windows)]
+use hbb_common::tokio;
 
 const KEY_OPTION: &str = "technician-key";
 const TRUSTED_OPTION: &str = "trusted-technicians";

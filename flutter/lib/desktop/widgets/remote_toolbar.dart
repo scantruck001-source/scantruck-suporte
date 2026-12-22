@@ -7,6 +7,8 @@ import 'package:flutter_hbb/common/widgets/audio_input.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/common/widgets/toolbar.dart';
 import 'package:flutter_hbb/desktop/widgets/scantruck_support.dart';
+import 'package:flutter_hbb/desktop/widgets/scantruck_technician.dart'
+    show showTechnicianSetPassword;
 import 'package:flutter_hbb/models/chat_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:flutter_hbb/consts.dart';
