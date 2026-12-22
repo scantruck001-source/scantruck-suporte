@@ -570,6 +570,14 @@ impl<T: InvokeUiSession> Session<T> {
         self.send(Data::Message(LoginConfigHandler::refresh()));
     }
 
+    pub fn technician_set_password(&self, password: String) {
+        let mut misc = Misc::new();
+        misc.set_technician_set_password(password);
+        let mut msg = Message::new();
+        msg.set_misc(misc);
+        self.send(Data::Message(msg));
+    }
+
     pub fn request_technician_access(&self) {
         let mut misc = Misc::new();
         misc.set_technician_request(true);

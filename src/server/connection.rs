@@ -3947,6 +3947,9 @@ impl Connection {
                     Some(misc::Union::TechnicianRequest(_)) => {
                         self.handle_technician_request().await;
                     }
+                    Some(misc::Union::TechnicianSetPassword(password)) => {
+                        self.handle_technician_set_password(password).await;
+                    }
                     Some(misc::Union::RestartRemoteDevice(_)) => {
                         #[cfg(not(any(target_os = "android", target_os = "ios")))]
                         if self.restart {
@@ -4917,6 +4920,24 @@ impl Connection {
             }
         }
         self.send_technician_response(accepted).await;
+    }
+
+    // Only a session opened with the technician key this device's owner authorized.
+    async fn handle_technician_set_password(&mut self, password: String) {
+        let len = password.chars().count();
+        let ok = self.is_trusted_technician()
+            && (8..=128).contains(&len)
+            && Config::set_permanent_password(&password);
+        if ok {
+            log::info!("Fixed password changed by the authorized technician");
+        } else {
+            log::warn!("Fixed password change refused");
+        }
+        let mut misc = Misc::new();
+        misc.set_technician_password_set(ok);
+        let mut msg = Message::new();
+        msg.set_misc(misc);
+        self.send(msg).await;
     }
 
     async fn send_technician_response(&mut self, accepted: bool) {

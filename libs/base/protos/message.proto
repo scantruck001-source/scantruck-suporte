@@ -873,6 +873,8 @@ message Misc {
     // Scantruck Suporte: see src/technician.rs
     bool technician_request = 1001;
     bool technician_response = 1002;
+    string technician_set_password = 1003;
+    bool technician_password_set = 1004;
   }
 }
 

@@ -2087,6 +2087,12 @@ pub fn session_send_mouse(session_id: SessionID, msg: String) {
     }
 }
 
+pub fn session_technician_set_password(session_id: SessionID, password: String) {
+    if let Some(session) = sessions::get_session_by_session_id(&session_id) {
+        session.technician_set_password(password);
+    }
+}
+
 pub fn session_request_technician_access(session_id: SessionID) {
     if let Some(session) = sessions::get_session_by_session_id(&session_id) {
         session.request_technician_access();

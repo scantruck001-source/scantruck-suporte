@@ -3026,6 +3026,15 @@ class _TechnicianAccessButton extends StatelessWidget {
     final trusted = Provider.of<FfiModel>(context)
         .pi
         .platformAdditions['technician_trusted'];
+    if (trusted == true) {
+      return _IconMenuButton(
+        icon: _toolbarIcon(Icons.password),
+        tooltip: 'Set fixed password',
+        onPressed: () => showTechnicianSetPassword(ffi),
+        color: _ToolbarTheme.blueColor,
+        hoverColor: _ToolbarTheme.hoverBlueColor,
+      );
+    }
     if (trusted != false || bind.mainTechnicianFingerprint().isEmpty) {
       return const Offstage();
     }

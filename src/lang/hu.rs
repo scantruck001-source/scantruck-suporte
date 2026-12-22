@@ -835,5 +835,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("fixed_password_tip", ""),
         ("fixed_password_remote_tip", ""),
         ("Fixed password saved", ""),
+        ("technician_password_set_tip", ""),
+        ("technician_password_failed_tip", ""),
+        ("technician_set_password_tip", ""),
     ].iter().cloned().collect();
 }

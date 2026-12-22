@@ -2196,6 +2196,15 @@ impl<T: InvokeUiSession> Remote<T> {
                             }
                         }
                     }
+                    Some(misc::Union::TechnicianPasswordSet(ok)) => {
+                        let text = if ok {
+                            "technician_password_set_tip"
+                        } else {
+                            "technician_password_failed_tip"
+                        };
+                        self.handler
+                            .msgbox("custom-nocancel-info", "Set fixed password", text, "");
+                    }
                     Some(misc::Union::TechnicianResponse(accepted)) => {
                         let text = if accepted {
                             "technician_accepted_tip"

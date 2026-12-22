@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/main.dart' show showCmWindow;
+import 'package:flutter_hbb/models/model.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:get/get.dart';
 import 'package:window_manager/window_manager.dart';
@@ -161,4 +162,61 @@ void showTechnicianRequest(int connId, String name) {
       ],
     );
   });
+}
+
+/// From a session opened with the technician key: the client's side checks that again.
+void showTechnicianSetPassword(FFI ffi) {
+  final p0 = TextEditingController();
+  final p1 = TextEditingController();
+  var err = '';
+  ffi.dialogManager.show((setState, close, context) {
+    submit() {
+      final pass = p0.text.trim();
+      if (pass.length < 8) {
+        setState(() => err = translate('technician_password_failed_tip'));
+        return;
+      }
+      if (p1.text.trim() != pass) {
+        setState(() => err = translate('The confirmation is not identical.'));
+        return;
+      }
+      bind.sessionTechnicianSetPassword(
+          sessionId: ffi.sessionId, password: pass);
+      close();
+    }
+
+    return CustomAlertDialog(
+      title: Text(translate('Set fixed password')),
+      contentBoxConstraints: const BoxConstraints(maxWidth: 360),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(translate('technician_set_password_tip')),
+          const SizedBox(height: 12),
+          TextField(
+            controller: p0,
+            obscureText: true,
+            autofocus: true,
+            decoration: InputDecoration(labelText: translate('Password')),
+          ),
+          TextField(
+            controller: p1,
+            obscureText: true,
+            decoration: InputDecoration(labelText: translate('Confirmation')),
+            onSubmitted: (_) => submit(),
+          ),
+          if (err.isNotEmpty)
+            Text(err, style: const TextStyle(color: Colors.red))
+                .marginOnly(top: 8),
+        ],
+      ),
+      actions: [
+        dialogButton('Cancel', onPressed: close, isOutline: true),
+        dialogButton('OK', onPressed: submit),
+      ],
+      onSubmit: submit,
+      onCancel: close,
+    );
+  }, tag: 'technician-set-password');
 }

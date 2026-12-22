@@ -292,5 +292,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("technician_denied_tip", "Access not allowed. If you just generated your key, reconnect and ask again."),
         ("fixed_password_tip", "Whoever has this computer's ID and this password can access it at any time. Use at least 8 characters."),
         ("fixed_password_remote_tip", "End the remote access first: only the person at this computer can set the password."),
+        ("technician_password_set_tip", "The fixed password of this computer was changed."),
+        ("technician_password_failed_tip", "The fixed password was not changed. It needs 8 to 128 characters, and the session must have been opened with your token."),
+        ("technician_set_password_tip", "Sets the password to access this computer at any time. You can do it because the client authorized your token."),
     ].iter().cloned().collect();
 }
