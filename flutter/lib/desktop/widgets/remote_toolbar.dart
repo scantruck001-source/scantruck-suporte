@@ -857,6 +857,9 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     if (!isWeb) {
       toolbarItems.add(_VoiceCallMenu(id: widget.id, ffi: widget.ffi));
     }
+    if (!isWeb && widget.ffi.connType == ConnType.defaultConn) {
+      toolbarItems.add(_ScreenshotButton(ffi: widget.ffi));
+    }
     if (!isWeb) toolbarItems.add(_RecordMenu());
     toolbarItems.add(_CloseMenu(id: widget.id, ffi: widget.ffi));
     final toolbarBorderRadius = BorderRadius.all(Radius.circular(4.0));
@@ -3046,6 +3049,51 @@ class _TechnicianAccessButton extends StatelessWidget {
       onPressed: () {
         bind.sessionRequestTechnicianAccess(sessionId: ffi.sessionId);
         showToast(translate('technician_asked_tip'));
+      },
+      color: _ToolbarTheme.blueColor,
+      hoverColor: _ToolbarTheme.hoverBlueColor,
+    );
+  }
+}
+
+// Same action as "Take screenshot" in the actions menu, one click away.
+class _ScreenshotButton extends StatelessWidget {
+  final FFI ffi;
+  const _ScreenshotButton({Key? key, required this.ffi}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final pi = Provider.of<FfiModel>(context).pi;
+    if (bind.sessionGetCommonSync(
+            sessionId: ffi.sessionId,
+            key: 'is_screenshot_supported',
+            param: '') !=
+        'true') {
+      return const Offstage();
+    }
+    return _IconMenuButton(
+      icon: _toolbarIcon(Icons.photo_camera),
+      tooltip: 'Take screenshot',
+      onPressed: () {
+        if (ffi.ffiModel.timerScreenshot != null) {
+          showToast('${translate('Taking screenshot')} ...');
+          return;
+        }
+        if (pi.currentDisplay == kAllDisplayValue) {
+          msgBox(
+              ffi.sessionId,
+              'custom-nook-nocancel-hasclose-info',
+              'Take screenshot',
+              'screenshot-merged-screen-not-supported-tip',
+              '',
+              ffi.dialogManager);
+          return;
+        }
+        bind.sessionTakeScreenshot(
+            sessionId: ffi.sessionId, display: pi.currentDisplay);
+        ffi.ffiModel.timerScreenshot = Timer(Duration(seconds: 30), () {
+          ffi.ffiModel.timerScreenshot = null;
+        });
       },
       color: _ToolbarTheme.blueColor,
       hoverColor: _ToolbarTheme.hoverBlueColor,
