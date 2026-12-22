@@ -831,5 +831,9 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Allow", "Permitir"),
         ("Deny", "Não permitir"),
         ("None", "Nenhum"),
+        ("Set fixed password", "Definir senha fixa"),
+        ("fixed_password_tip", "Quem tiver o ID deste computador e esta senha pode acessá-lo a qualquer hora. Use pelo menos 8 caracteres."),
+        ("fixed_password_remote_tip", "Encerre o acesso remoto antes: só quem está neste computador pode definir a senha."),
+        ("Fixed password saved", "Senha fixa salva"),
     ].iter().cloned().collect();
 }

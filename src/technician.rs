@@ -166,3 +166,16 @@ mod tests {
         assert!(sign_login("111", "abc").is_none());
     }
 }
+
+/// Remote sessions open on this device right now, or None when the service can't be asked.
+#[cfg(windows)]
+#[tokio::main(flavor = "current_thread")]
+pub async fn controlled_session_count() -> Option<usize> {
+    use crate::ipc::Data;
+    let mut c = crate::ipc::connect(1000, "").await.ok()?;
+    c.send(&Data::ControlledSessionCount(0)).await.ok()?;
+    match c.next_timeout(1000).await {
+        Ok(Some(Data::ControlledSessionCount(n))) => Some(n),
+        _ => None,
+    }
+}

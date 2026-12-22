@@ -1121,6 +1121,14 @@ pub fn main_get_app_name() -> String {
     get_app_name()
 }
 
+// The fixed password can only be set when nobody is controlling this computer.
+pub fn main_controlled_session_count() -> i32 {
+    #[cfg(windows)]
+    return crate::technician::controlled_session_count().map_or(-1, |n| n as i32);
+    #[cfg(not(windows))]
+    return -1;
+}
+
 pub fn main_get_computer_summary() -> String {
     crate::common::get_computer_summary().to_string()
 }

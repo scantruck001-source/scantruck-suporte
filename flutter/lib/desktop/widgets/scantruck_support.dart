@@ -10,7 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 const _kWhatsApp = '5544999779090';
 
 // Raise it on every published build: the RustDesk version below it doesn't change.
-const kScantruckVersion = '1.9';
+const kScantruckVersion = '2.0';
 
 class ScantruckSiteLink extends StatelessWidget {
   const ScantruckSiteLink({Key? key}) : super(key: key);
@@ -41,6 +41,18 @@ class ScantruckSupportButtons extends StatelessWidget {
       children: [
         const WhatsAppSupportButton(),
         const SizedBox(height: 8),
+        if (isWindows) ...[
+          OutlinedButton.icon(
+            onPressed: showFixedPasswordDialog,
+            icon: const Icon(Icons.password, size: 16),
+            label: Text(translate('Set fixed password'),
+                style: const TextStyle(fontSize: 12)),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         OutlinedButton.icon(
           onPressed: _showThisComputer,
           icon: const Icon(Icons.computer, size: 16),
@@ -248,6 +260,80 @@ void showComputerSummary(OverlayDialogManager dialogManager, String title,
         }),
         dialogButton('Close', onPressed: close, isOutline: true),
       ],
+      onCancel: close,
+    );
+  });
+}
+
+// No Windows prompt here, unlike the security settings: instead, nobody may be connected,
+// or whoever got in once with a one-time password could leave a way back in.
+Future<bool> _nobodyConnected() async {
+  if (await bind.mainControlledSessionCount() > 0) {
+    showToast(translate('fixed_password_remote_tip'));
+    return false;
+  }
+  return true;
+}
+
+Future<void> showFixedPasswordDialog() async {
+  if (!await _nobodyConnected()) return;
+  final p0 = TextEditingController();
+  final p1 = TextEditingController();
+  var err = '';
+  gFFI.dialogManager.show((setState, close, context) {
+    submit() async {
+      final pass = p0.text.trim();
+      if (pass.length < 8) {
+        setState(() => err = translate('fixed_password_tip'));
+        return;
+      }
+      if (p1.text.trim() != pass) {
+        setState(() => err = translate('The confirmation is not identical.'));
+        return;
+      }
+      if (!await _nobodyConnected()) {
+        close();
+        return;
+      }
+      if (!await bind.mainSetPermanentPasswordWithResult(password: pass)) {
+        setState(() => err = translate('Failed'));
+        return;
+      }
+      close();
+      showToast(translate('Fixed password saved'));
+    }
+
+    return CustomAlertDialog(
+      title: Text(translate('Set fixed password')),
+      contentBoxConstraints: const BoxConstraints(maxWidth: 360),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(translate('fixed_password_tip')),
+          const SizedBox(height: 12),
+          TextField(
+            controller: p0,
+            obscureText: true,
+            autofocus: true,
+            decoration: InputDecoration(labelText: translate('Password')),
+          ),
+          TextField(
+            controller: p1,
+            obscureText: true,
+            decoration: InputDecoration(labelText: translate('Confirmation')),
+            onSubmitted: (_) => submit(),
+          ),
+          if (err.isNotEmpty)
+            Text(err, style: const TextStyle(color: Colors.red))
+                .marginOnly(top: 8),
+        ],
+      ),
+      actions: [
+        dialogButton('Cancel', onPressed: close, isOutline: true),
+        dialogButton('OK', onPressed: submit),
+      ],
+      onSubmit: submit,
       onCancel: close,
     );
   });
