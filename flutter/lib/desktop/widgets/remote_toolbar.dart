@@ -2981,6 +2981,25 @@ class _PrivacyModeButton extends StatelessWidget {
       if (toggles.isEmpty) return const Offstage();
       final toggle =
           toggles.firstWhereOrNull((e) => e.value) ?? toggles.first;
+      // When one way fails on the client (e.g. blocked by its antivirus), the other is one click away.
+      if (!active && toggles.length > 1) {
+        return _IconSubmenuButton(
+          icon: _toolbarIcon(Icons.visibility),
+          tooltip: 'Blank the client screen',
+          ffi: ffi,
+          color: _ToolbarTheme.blueColor,
+          hoverColor: _ToolbarTheme.hoverBlueColor,
+          menuChildrenGetter: (_) => toggles
+              .map((e) => MenuButton(
+                    child: e.child,
+                    onPressed: e.onChanged == null
+                        ? null
+                        : () => e.onChanged!(true),
+                    ffi: ffi,
+                  ))
+              .toList(),
+        );
+      }
       return _IconMenuButton(
         icon: _toolbarIcon(active ? Icons.visibility_off : Icons.visibility),
         tooltip: active
